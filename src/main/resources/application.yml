@@ -1,0 +1,41 @@
+server:
+  port: 8686
+  # 本地 8686 始终走 HTTP；外层 TLS 交给 serveo / ngrok 等隧道。
+  # 如果以后想直连 https://localhost:8686，需要自行准备 keystore 并把对应配置补回来。
+  tomcat:
+    connection-timeout: 600000
+    keep-alive-timeout: 600000
+
+deepseek:
+  api:
+    base-url: https://api.deepseek.com
+    # Fallback DeepSeek 模型，仅当客户端没指定 model 或指定了非 deepseek-* 模型时启用
+    upstream-model: deepseek-v4-pro
+    # thinking 模式：enabled / disabled
+    thinking: enabled
+    # reasoning_effort：low / medium / high / max / xhigh
+    # 注意 DeepSeek 实际只接受 high / max；其余值在 RequestTransformer 中映射为 high
+    reasoning-effort: max
+    # 是否把 reasoning_content 镜像到 content 里给 Cursor 显示思考过程
+    display-reasoning: true
+    # 镜像的标签样式：true 用 <details><summary>Thinking</summary>...</details>，false 用 <think>...</think>
+    collapsible-reasoning: true
+    # 是否给响应附加 CORS 头（默认关闭，给 Cursor 用不需要）
+    cors: false
+    # 上游请求超时（秒）
+    request-timeout-seconds: 600
+    # reasoning_content 缓存上限
+    cache:
+      max-size: 100000
+      expire-after-write-minutes: 1440
+
+spring:
+  codec:
+    max-in-memory-size: 50MB
+  mvc:
+    async:
+      request-timeout: 600000
+
+logging:
+  level:
+    com.proxy.deepseek: INFO
